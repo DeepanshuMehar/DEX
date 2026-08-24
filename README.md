@@ -1,228 +1,301 @@
 # D.E.X — Digital Entity eXperience
 
-A personal AI assistant with a beautiful web UI. Talk to it, ask questions, search the web, generate images, analyze camera photos, and more. Runs completely on your own machine with one command.
+[![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
+[![Groq](https://img.shields.io/badge/Groq-Cloud%20Inference-f55036.svg)](https://groq.com/)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Quick start:** `pip install -r requirements.txt` → add your `GROQ_API_KEY` to `.env` → `python run.py` → open http://localhost:8000
+**D.E.X** is a personal AI assistant with lightning-fast cloud inference, a modern glassmorphism Web UI, and a native standalone Desktop App interface.
 
-## Features
-
-### Three Chat Modes
-
-- **Dex Mode** (default): The AI automatically decides whether to answer from its knowledge or search the web. A fast classifier routes each message to the right mode in ~200ms.
-- **General Mode**: Answers from Groq AI + your personal learning data. No internet access. Fast.
-- **Realtime Mode**: Searches the web via Tavily before answering. Gets fresh information (news, scores, prices, etc.).
-
-### Image Generation (Free)
-Say "generate an image of..." and Dex creates it using Pollinations.ai. No API key, no cost, works instantly.
-
-### Camera / Vision
-Send a photo or use your webcam. Dex analyzes the image and answers questions about it using Llama 4 Scout (free via Groq).
-
-### Text-to-Speech
-The AI speaks its responses as they stream in. Uses Microsoft Edge's TTS (free, no API key). First sentence starts playing before the full response is done.
-
-### Voice Input
-Click the mic and speak your question. It auto-sends when you stop talking. Works in Chrome and Safari.
-
-### Personal Memory (Learning System)
-Put `.txt` files in `database/learning_data/` with any personal information you want Dex to know. It reads them at startup and uses them as context when answering your questions.
-
-### Session Persistence
-Conversations are saved to disk. If you restart the server, your chat history is still there.
-
-### Multiple API Keys
-Set `GROQ_API_KEY_2`, `GROQ_API_KEY_3`, etc. in `.env` for automatic fallback. If one key hits its rate limit, Dex switches to the next one automatically.
+Talk to DEX, ask questions, search the live web, generate high-resolution images, analyze live webcam feeds with AI vision, automate apps and media playback, draft comprehensive content in an interactive editor, and leverage long-term memory via local vector embeddings.
 
 ---
 
-## Setup
+## ⚡ Quick Start
 
-### What You Need
-
-- Python 3.10 or newer
-- A free [Groq API key](https://console.groq.com)
-- (Optional) A free [Tavily API key](https://tavily.com) for web search
-
-### Installation
-
-1. Install dependencies:
 ```bash
+# 1. Install dependencies
 pip install -r requirements.txt
-```
 
-2. Create a `.env` file in the project folder:
-```env
-GROQ_API_KEY=your_groq_key_here
-TAVILY_API_KEY=your_tavily_key_here
+# 2. Configure your API keys in .env
+GROQ_API_KEY=your_groq_api_key_here
+TAVILY_API_KEY=your_tavily_api_key_here
 
-# Optional
-ASSISTANT_NAME=Dex
-DEX_USER_TITLE=Sir
-DEX_OWNER_NAME=Your Name
-TTS_VOICE=en-GB-RyanNeural
-TTS_RATE=+22%
-```
+# 3. Launch DEX!
+# Option A: Standalone Desktop Window (with splash screen)
+python dex.py
 
-3. Start the server:
-```bash
+# Option B: Web Server (Browser access at http://localhost:8000)
 python run.py
 ```
 
-4. Open http://localhost:8000 in your browser.
+---
+
+## ✨ Features
+
+### 🧠 Unified AI Brain & Two-Stage Routing (Dex Mode)
+Dex automatically classifies and routes every incoming message in ~150–250ms:
+- **General Chat**: Conversational answers, advice, logic, coding, and static knowledge.
+- **Realtime Web Search**: Live search via Tavily with auto-synthesized queries, live source cards, and instant summaries.
+- **Vision / Camera**: Real-time camera snapshot analysis and visual Q&A powered by Groq Vision models.
+- **Task Execution**: Automates browser actions (opening websites, playing YouTube songs/videos, launching searches).
+- **Free Image Generation**: Produces 1024×1024 Flux images via Pollinations.ai with background task tracking.
+- **Content Studio**: Generates long-form essays, emails, poems, or code and opens them in an interactive viewer/editor.
+- **Mixed Mode**: Answers conversational questions while simultaneously executing background/instant tasks in parallel.
+- **Contextual Awareness**: Understands clarifications, follow-ups, and user corrections (e.g. *"No, I meant the remix"*, *"Open it with integer 4"*).
 
 ---
 
-## Project Structure
+### 🌐 Live Web Search (Realtime Mode)
+- Synthesizes conversational messages into clean, targeted search queries.
+- Connects to **Tavily Search API** to retrieve live web results, articles, news, sports scores, and real-time data.
+- Includes a dedicated slide-out **Live Search Panel** in the UI to explore sources, citations, and AI summaries.
+
+---
+
+### 👁️ AI Vision & Live Webcam Panel
+- Integrated draggable and resizable floating camera viewport in the frontend.
+- **Instant Snapshots**: Click the camera icon to attach a photo to your query.
+- **Live Vision Mode**: Continuous vision toggle to stream frames with every message.
+- Performs object identification, text OCR, spatial scene understanding, and counting using Groq Vision.
+
+---
+
+### 🎨 Free Image Generation & Dedicated Viewer
+- Say *"Generate an image of a futuristic cyberpunk city"* and Dex creates it instantly via **Pollinations.ai (Flux)**.
+- **Zero API keys required** for image creation.
+- **Async Task System**: Tasks run in the background without blocking ongoing chat.
+- Opens in a dedicated **Viewer Panel (`viewer.html`)** for full-resolution preview, direct PNG download, and URL copying.
+
+---
+
+### 📝 Long-Form Content Studio & Editor
+- Ask Dex to *"Write a comprehensive report on quantum computing"* or *"Draft an application for leave"*.
+- Opens automatically in the built-in Content Viewer/Editor with:
+  - Live editable textarea
+  - Real-time word and character counter
+  - One-click copy to clipboard
+  - Export to `.txt` or `.md` (Markdown)
+
+---
+
+### 🎙️ Voice Input, Text-to-Speech & Barge-In
+- **Voice Input**: Web Speech API integration with continuous auto-listening mode that restarts automatically after responses.
+- **Ultra-Fast Streaming TTS**: Uses Microsoft Edge-TTS (`edge-tts`) to stream natural speech audio sentence-by-sentence as tokens arrive.
+- **Voice Interruption (Barge-in)**: Start speaking anytime while Dex is talking — speech playback immediately stops and Dex listens to you.
+- **Vocal Thinking Cues**: Pre-generates and plays lightweight vocal starter phrases (*"One moment please"*, *"On it right now"*) while the AI processes requests.
+
+---
+
+### 🌌 Interactive 3D WebGL Orb
+- Custom 3D WebGL / GLSL shader orb rendered in the background.
+- Dynamically responds and morphs states (Idle, Listening, Thinking, Speaking) with smooth visual pulses.
+
+---
+
+### 📚 Long-Term Memory & Local RAG Vector Store
+- Automatically indexes files in `database/learning_data/*.txt` and past conversations from `database/chats_data/*.json`.
+- Runs completely locally using `sentence-transformers/all-MiniLM-L6-v2` embeddings and **FAISS** vector search.
+- Dex remembers personal facts, preferences, and previous discussions without third-party data transmission.
+
+---
+
+### 🔄 Multi-Key Rotation & Automatic Fallback
+- Support for multiple Groq API keys (`GROQ_API_KEY`, `GROQ_API_KEY_2`, `GROQ_API_KEY_3`, ...).
+- Implements round-robin load distribution and automatic zero-downtime key rotation on rate limits (429 / daily token limits).
+
+---
+
+## 📂 Project Structure
 
 ```
 DEX/
-├── frontend/                  # Web UI (HTML, CSS, JS — no build tools)
-│   ├── index.html
-│   ├── style.css
-│   ├── script.js              # Chat, streaming, TTS player, voice input
-│   └── orb.js                 # Animated WebGL orb (GLSL shaders)
+├── dex.py                     # Desktop GUI launcher (PyWebView with splash screen)
+├── run.py                     # Web server launcher (FastAPI / Uvicorn)
+├── config.py                  # Environment config, system prompts, directory setup
+├── requirements.txt           # Python package dependencies
+├── DEX.spec                   # PyInstaller build specification for executable
+├── .env                       # API keys and environment variables
 │
-├── app/                       # Backend (FastAPI)
-│   ├── main.py                # All API endpoints, streaming, TTS
-│   ├── models.py              # Request/response data models
+├── frontend/                  # Modern glassmorphism web client (HTML, CSS, JS)
+│   ├── index.html             # Main chat interface and control panels
+│   ├── viewer.html            # Dedicated viewer/editor for generated images & content
+│   ├── style.css              # Dark theme styling, glassmorphism, responsive layout
+│   ├── script.js              # SSE streaming handler, audio queue, camera, speech
+│   ├── orb.js                 # Interactive 3D WebGL / GLSL shader orb
+│   └── audio/                 # Pre-generated vocal thinking cues (.mp3)
+│
+├── app/                       # FastAPI Backend Engine
+│   ├── main.py                # API routing, SSE endpoints, static file mounting
+│   ├── models.py              # Pydantic schemas (ChatRequest, ChatResponse, TTSRequest)
+│   ├── generate_thinking_audio.py # Helper to pre-generate vocal starter audio
+│   │
 │   ├── services/
-│   │   ├── chat_service.py    # Sessions, history, message flow
-│   │   ├── groq_service.py    # General chat (Groq LLM + vector store)
-│   │   ├── realtime_service.py # Web search + Groq (Realtime mode)
-│   │   ├── brain_service.py   # Two-stage intent classifier (Dex mode)
-│   │   ├── vector_store.py    # FAISS index + local embeddings (memory)
-│   │   ├── task_executor.py   # Image gen, YouTube, web open, etc.
-│   │   ├── task_manager.py    # Background task queue and polling
-│   │   └── vision_service.py  # Camera/image analysis (Llama 4 Scout)
+│   │   ├── brain_service.py   # Two-stage intent classification & task parsing
+│   │   ├── chat_service.py    # Conversation state, history formatting, session manager
+│   │   ├── groq_service.py    # Groq LLM client, prompt assembly, key rotation, streaming
+│   │   ├── realtime_service.py # Tavily query synthesis & web search injection
+│   │   ├── task_executor.py   # Actions (open URLs, play YouTube, Pollinations, searches)
+│   │   ├── task_manager.py    # Async background task queue & polling storage
+│   │   ├── vision_service.py  # Groq Vision image analysis & visual QA
+│   │   ├── vector_store.py    # FAISS vector store indexing and context retrieval (RAG)
+│   │   └── decision_types.py  # Intent constants and routing mappings
+│   │
 │   └── utils/
-│       ├── time_info.py       # Current time for AI system prompt
-│       ├── retry.py           # Retry wrapper for API calls
-│       └── key_rotation.py    # Brain/chat use different API keys
+│       ├── key_rotation.py    # Round-robin key rotation helper
+│       ├── retry.py           # Resilient API retry decorator with exponential backoff
+│       └── time_info.py       # Time and date injection for system prompts
 │
-├── database/                  # Created automatically on first run
-│   ├── learning_data/         # Your .txt files (personal info for the AI)
-│   ├── chats_data/            # Saved conversations (JSON)
-│   └── vector_store/          # FAISS index files
-│
-├── config.py                  # All settings and system prompt
-├── run.py                     # Start the server: python run.py
-├── requirements.txt
-└── .env                       # Your API keys (never commit this file)
+└── database/                  # Auto-created persistent storage
+    ├── learning_data/         # Personal .txt knowledge files
+    ├── chats_data/            # Saved conversation histories (JSON)
+    ├── vector_store/          # FAISS index files
+    └── camera_captures/       # Saved vision snapshot captures
 ```
 
 ---
 
-## How It Works
+## ⚙️ Configuration (`.env`)
 
-### Dex Mode Flow
-1. You send a message
-2. **Brain (8B model, ~200ms):** Classifies your message — is this general knowledge, web search, camera, or a task (image gen, open app, etc.)?
-3. Routes to the right handler
-4. **Chat (70B model):** Writes the actual answer using Groq AI
-5. Answer streams back to you word by word
+Create a `.env` file in the project root:
 
-### Realtime Mode Flow
-1. You send a message
-2. **Query extraction (8B model, ~300ms):** Converts your messy conversational message into a clean search query. "what about him?" → "Elon Musk latest news 2026"
-3. **Tavily search:** Fetches 5 web results with AI-synthesized answer
-4. Search results are injected into the AI prompt
-5. **Groq (70B):** Answers using the search results as source
+```env
+# ==========================================
+# API Keys (Required & Optional)
+# ==========================================
+GROQ_API_KEY=gsk_your_primary_groq_api_key
+GROQ_API_KEY_2=gsk_your_second_groq_key_optional
+GROQ_API_KEY_3=gsk_your_third_groq_key_optional
+TAVILY_API_KEY=tvly-your_tavily_api_key_optional
 
-### Memory/Context Flow
-1. At startup, all your `.txt` files and past conversations are embedded locally using a HuggingFace model
-2. For every message, the top 5 most relevant chunks are retrieved
-3. These chunks are added to the AI's context — so it knows about your personal data
+# ==========================================
+# Model Configurations (Optional)
+# ==========================================
+GROQ_MODEL=openai/gpt-oss-120b
+GROQ_BRAIN_MODEL=openai/gpt-oss-20b
+INTENT_CLASSIFY_MODEL=openai/gpt-oss-20b
+GROQ_VISION_MODEL=qwen/qwen3.6-27b
 
----
+# ==========================================
+# Assistant Personality & User Identity
+# ==========================================
+ASSISTANT_NAME=Dex
+DEX_USER_TITLE=Sir
+DEX_OWNER_NAME=Your Name
 
-## Configuration
+# ==========================================
+# Text-to-Speech (Edge TTS)
+# ==========================================
+TTS_VOICE=en-GB-RyanNeural
+TTS_RATE=+20%
 
-### All `.env` Settings
+# ==========================================
+# Execution Settings
+# ==========================================
+TASK_EXECUTION_TIMEOUT=30
+VISION_MAX_IMAGE_BYTES=5000000
+```
+
+### Configuration Options Reference
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `GROQ_API_KEY` | Yes | — | Your primary Groq API key |
-| `GROQ_API_KEY_2`, `_3`, ... | No | — | Extra keys for auto-fallback |
-| `TAVILY_API_KEY` | No | — | Tavily key for web search |
-| `GROQ_MODEL` | No | `llama-3.3-70b-versatile` | Main chat model |
-| `ASSISTANT_NAME` | No | `Dex` | Name of the assistant |
-| `DEX_USER_TITLE` | No | — | How AI addresses you (e.g. "Sir") |
-| `DEX_OWNER_NAME` | No | — | Your name (so AI knows who it serves) |
-| `TTS_VOICE` | No | `en-GB-RyanNeural` | Text-to-speech voice |
-| `TTS_RATE` | No | `+22%` | Speech speed |
-
-Run `edge-tts --list-voices` to see all available TTS voices.
+| `GROQ_API_KEY` | **Yes** | — | Primary Groq API key ([Get one free](https://console.groq.com)) |
+| `GROQ_API_KEY_2`, `_3`, ... | No | — | Additional Groq keys for automatic failover and load rotation |
+| `TAVILY_API_KEY` | No | — | Tavily API key for live web search ([Get one free](https://tavily.com)) |
+| `GROQ_MODEL` | No | `openai/gpt-oss-120b` | Main conversational LLM |
+| `GROQ_BRAIN_MODEL` | No | `openai/gpt-oss-20b` | LLM used for fast intent classification and routing |
+| `GROQ_VISION_MODEL` | No | `qwen/qwen3.6-27b` | Vision model used for camera analysis and image Q&A |
+| `ASSISTANT_NAME` | No | `Dex` | Name of the AI assistant |
+| `DEX_USER_TITLE` | No | — | How the assistant addresses you (e.g., `Sir`, `Boss`, `Doctor`) |
+| `DEX_OWNER_NAME` | No | — | Your name so Dex recognizes its owner |
+| `TTS_VOICE` | No | `en-GB-RyanNeural` | Microsoft Edge-TTS voice identifier (Run `edge-tts --list-voices` to see all) |
+| `TTS_RATE` | No | `+20%` | Speech rate modifier (e.g. `+0%`, `+15%`, `+25%`, `-10%`) |
+| `TASK_EXECUTION_TIMEOUT`| No | `30` | Max seconds before timing out external background tasks |
 
 ---
 
-## API Endpoints
+## 🚀 Running DEX
 
-| Endpoint | What it does |
-|---|---|
-| `POST /chat/stream` | General mode — streaming response |
-| `POST /chat/realtime/stream` | Realtime mode — web search + streaming |
-| `POST /chat/dex/stream` | Dex mode — auto-routes, streaming |
-| `POST /chat` | General mode — non-streaming |
-| `POST /chat/realtime` | Realtime mode — non-streaming |
-| `GET /chat/history/{session_id}` | Get full chat history for a session |
-| `POST /tts` | Generate speech audio for any text |
-| `GET /health` | Check server and service status |
-
-**Request format (all chat endpoints):**
-```json
-{
-  "message": "What is the weather like?",
-  "session_id": "optional-existing-session-id",
-  "tts": true
-}
+### 1. Standalone Desktop Window (Recommended)
+```bash
+python dex.py
 ```
+*Launches an elegant desktop GUI window with an animated splash progress screen, automatically initializes the backend server, and provides a native app experience.*
+
+### 2. Headless Web Server
+```bash
+python run.py
+```
+*Starts the FastAPI uvicorn server at `http://localhost:8000`. Navigate to `http://localhost:8000` or `http://localhost:8000/app/` in any modern web browser (Chrome, Edge, Safari).*
 
 ---
 
-## Troubleshooting
+## 💬 Example Commands & Interactions
 
-**Server won't start**
-- Make sure `GROQ_API_KEY` is in your `.env` file
-- Run `pip install -r requirements.txt` again
-- Make sure port 8000 is free
-
-**Realtime mode gives bad answers**
-- Check that `TAVILY_API_KEY` is set in `.env`
-- Look for `[TAVILY]` lines in server logs to confirm search is working
-
-**TTS not working**
-- Click the speaker icon to enable it before sending a message
-- On iPhone: you must tap the speaker icon first (browser security requirement)
-
-**Image generation not working**
-- Make sure the server is running and you can access http://localhost:8000
-- Images are generated by Pollinations.ai — requires internet connection
-
-**Vector store errors**
-- Delete the `database/vector_store/` folder and restart. It rebuilds automatically.
-
-**AI is slow**
-- This is usually a Groq rate limit. Add more API keys (`GROQ_API_KEY_2`, etc.) for automatic fallback.
-
----
-
-## Technologies
-
-| Technology | Purpose |
+| Category | Example Voice / Text Prompts |
 |---|---|
-| Groq AI (Llama 3.3 70B) | Main AI responses |
-| Groq AI (Llama 3.1 8B) | Fast intent classification |
-| Groq AI (Llama 4 Scout) | Image/camera analysis (vision) |
-| Tavily | Web search for Realtime mode |
-| Pollinations.ai | Free image generation |
-| FAISS | Local vector search (memory) |
-| HuggingFace sentence-transformers | Local text embeddings |
-| edge-tts | Free text-to-speech |
-| FastAPI | Backend web framework |
-| LangChain | LLM orchestration |
-| WebGL / GLSL | Animated orb in the UI |
+| **Websites & Apps** | *"Open YouTube and Netflix"*, *"Go to github.com"* |
+| **Media Playback** | *"Play Shape of You on YouTube"*, *"Put on some relaxing lofi beats"* |
+| **Image Generation** | *"Generate an image of a neon samurai in Tokyo"*, *"Draw a cute golden retriever puppy"* |
+| **Content Writing** | *"Write an essay about the future of AI"*, *"Draft a professional sick leave email"* |
+| **Realtime Web Search**| *"What are the latest tech headlines today?"*, *"Who won the cricket match yesterday?"* |
+| **Vision & Camera** | *"What is this in my hand?"*, *"Read the text on this document"*, *"How many fingers am I holding up?"* |
+| **Webcam Controls** | *"Open webcam"*, *"Turn on the camera"*, *"Close camera"* |
+| **Memory & Stored Info**| *"Do you remember my website link?"*, *"What are my project notes?"* |
+| **Contextual Corrections**| *"No, I meant the second one"*, *"Play the acoustic version instead"* |
 
 ---
 
+## 📡 REST API Reference
 
-`python run.py` → http://localhost:8000
+| Endpoint | Method | Description |
+|---|---|---|
+| `/chat/dex/stream` | `POST` | **Unified Dex Endpoint**: Two-stage routing (Brain + LLM / Tavily / Vision / Tasks) with SSE stream |
+| `/chat/stream` | `POST` | General mode streaming chat (LLM + FAISS Memory) via Server-Sent Events |
+| `/chat/realtime/stream` | `POST` | Realtime mode streaming chat (Tavily search + LLM) via SSE |
+| `/chat` | `POST` | General mode non-streaming chat |
+| `/chat/realtime` | `POST` | Realtime mode non-streaming chat |
+| `/chat/history/{session_id}` | `GET` | Retrieve chronological chat history for a session |
+| `/tasks/{task_id}` | `GET` | Get background task status and rendered content |
+| `/tasks/{task_id}/image` | `GET` | Fetch raw image binary for a completed image task |
+| `/tts` | `POST` | Generate and stream MP3 audio from text using Edge-TTS |
+| `/health` | `GET` | Service readiness check (Vector Store, Groq, Realtime, Vision, Tasks) |
+| `/api` | `GET` | API directory and endpoint index |
+
+---
+
+## 🔧 Troubleshooting
+
+- **Server fails to start (`GROQ_API_KEY missing`)**:
+  Make sure you have created `.env` with a valid `GROQ_API_KEY`.
+- **Port 8000 already in use**:
+  Ensure no other process is running on port 8000, or stop the conflicting process.
+- **Voice input not working**:
+  Ensure your browser has microphone permissions enabled. Web Speech API works natively in Chrome, Edge, and Safari.
+- **Text-to-Speech audio not playing**:
+  Ensure the speaker icon in the input bar is toggled ON. In mobile browsers (iOS Safari / Chrome), interact with the page or tap the speaker icon once to allow audio playback.
+- **Vector store errors / out-of-sync context**:
+  Delete the `database/vector_store/` directory and restart the application. The FAISS index will rebuild automatically.
+- **Groq Rate Limit (429)**:
+  Add backup API keys to `.env` (`GROQ_API_KEY_2`, `GROQ_API_KEY_3`, etc.). Dex will automatically rotate keys seamlessly.
+
+---
+
+## 🛠️ Technology Stack
+
+- **Backend**: FastAPI, Uvicorn, Python 3.10+
+- **Desktop Window**: PyWebView
+- **Inference & LLMs**: Groq Cloud API, LangChain
+- **Search Engine**: Tavily Search API
+- **Image Generation**: Pollinations.ai (Flux)
+- **Local RAG & Embeddings**: FAISS, HuggingFace `sentence-transformers`
+- **Text-to-Speech**: Microsoft Edge-TTS (`edge-tts`)
+- **Speech-to-Text**: Web Speech API
+- **Frontend UI & Graphics**: Vanilla HTML5/CSS3/JavaScript, WebGL / GLSL Shaders
+
+---
+
+## 📄 License
+
+This project is open-source and licensed under the [MIT License](LICENSE).
