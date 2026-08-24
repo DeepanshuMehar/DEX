@@ -1,0 +1,37 @@
+{
+  "session_id": "236a1b5d-0dd9-4986-9131-d2f413d62a6d",
+  "messages": [
+    {
+      "role": "user",
+      "content": "What can you do?"
+    },
+    {
+      "role": "assistant",
+      "content": "I can answer questions, open websites and apps, play music and videos, generate images, write content, and analyze camera images. Sir, I'm here to help with a wide range of tasks."
+    },
+    {
+      "role": "user",
+      "content": "current price of rtx 5090 in india"
+    },
+    {
+      "role": "assistant",
+      "content": "The current price of the RTX 5090 in India is Rs. 2,14,000, which is the official starting price mentioned on the NVIDIA website, though prices may vary slightly based on vendors."
+    },
+    {
+      "role": "user",
+      "content": "generate image of pikachu"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm working on the image generation in the background. I'll open it for you when it's ready."
+    },
+    {
+      "role": "user",
+      "content": "Generate image of Punisher holding spiderman"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm working on the image generation in the background. I'll open it for you when it's ready."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "session_id": "aa3a58f5-c7fb-451f-8142-ae862a6b64d2",
+  "messages": [
+    {
+      "role": "user",
+      "content": "play ramayan trailer"
+    },
+    {
+      "role": "assistant",
+      "content": "I've started playing that for you."
+    }
+  ]
+}
