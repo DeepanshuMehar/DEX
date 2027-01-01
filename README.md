@@ -6,327 +6,311 @@
 [![Groq](https://img.shields.io/badge/Groq-Cloud%20Inference-f55036.svg)](https://groq.com/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**D.E.X** is a personal AI assistant with lightning-fast cloud inference, a modern glassmorphism Web UI, and a native standalone Desktop App interface.
+**D.E.X** is a personal AI assistant with lightning-fast cloud inference, offline neural text-to-speech, a modern glassmorphism Web UI, and a standalone Desktop App window — all running on your own machine.
 
-Talk to DEX, ask questions, search the live web, generate high-resolution images, analyze live webcam feeds with AI vision, automate apps and media playback, draft comprehensive content in an interactive editor, and leverage long-term memory via local vector embeddings.
-
----
-
-## ⚡ Quick Start
+Talk to DEX, ask questions, search the live web, generate high-resolution images, analyze live webcam feeds with AI vision, automate apps and media playback, draft long-form content in an interactive editor, and leverage long-term memory via local vector embeddings.
 
 ```bash
-# 1. Clone with Git LFS (required for Kokoro TTS model files)
-git lfs install
-git clone https://github.com/DeepanshuMehar/DEX.git
-cd DEX
-git lfs pull
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Configure your API keys in .env
-GROQ_API_KEY=your_groq_api_key_here
-TAVILY_API_KEY=your_tavily_api_key_here
-
-# 4. Launch DEX!
-# Option A: Standalone Desktop Window (with splash screen)
-python dex.py
-
-# Option B: Web Server (Browser access at http://localhost:8000)
-python run.py
+git lfs install && git clone https://github.com/DeepanshuMehar/DEX.git && cd DEX
+pip install -r requirements.txt   # install dependencies
+# add your GROQ_API_KEY to .env
+python dex.py                     # desktop window (or `python run.py` for browser)
 ```
+
+Then open **http://localhost:8000**.
 
 ---
 
-## 🆕 What's New in v2.0.0
+## Table of Contents
+
+- [What's New in v2.0.0](#whats-new-in-v200)
+- [Features](#features)
+- [How It Works](#how-it-works)
+- [Quick Start & Setup](#quick-start--setup)
+- [Project Structure](#project-structure)
+- [Configuration](#configuration)
+- [Example Commands](#example-commands)
+- [API Endpoints](#api-endpoints)
+- [Troubleshooting](#troubleshooting)
+- [Technologies](#technologies)
+- [License](#license)
+
+---
+
+## What's New in v2.0.0
 
 See all releases on the [Releases page](https://github.com/DeepanshuMehar/DEX/releases).
 
-- **Local Kokoro-ONNX TTS**: Replaced cloud Edge TTS with offline `kokoro-onnx` synthesis (`app/services/tts_service.py`) with startup warmup and 24 kHz WAV streaming.
-- **Model Assets via Git LFS**: `models/kokoro/kokoro.onnx` and `models/kokoro/voices.bin` are tracked and distributed through Git LFS.
+- **Local Kokoro-ONNX TTS**: Replaced cloud Edge TTS with offline `kokoro-onnx` synthesis (`app/services/tts_service.py`) featuring startup warmup and 24 kHz WAV output.
+- **Model Assets via Git LFS**: `models/kokoro/kokoro.onnx` (~311 MB) and `models/kokoro/voices.bin` (~27 MB) are tracked and distributed via Git LFS.
 - **Kokoro Configuration**: Added `KOKORO_VOICE`, parsed float `TTS_SPEED` (from `TTS_RATE`), `TTS_SAMPLE_RATE` (`24000`), and `TTS_MODEL_PATH` in `config.py`.
-- **Regenerated Starter Audio**: Updated `app/generate_thinking_audio.py` and `frontend/audio/starter_1.mp3` – `starter_10.mp3` using Kokoro.
+- **Regenerated Starter Audio**: Updated `app/generate_thinking_audio.py` and `frontend/audio/starter_1.mp3` – `starter_10.mp3` with Kokoro.
 - **Local LLM Prep**: Added `app/services/local_llm_service.py` placeholder for upcoming local LLM support.
 - **Dependencies & Polish**: Updated `requirements.txt` (`kokoro`, `onnxruntime`, `soundfile`), adjusted `dex.py` splash loading time (30s → 35s), and minor UI casing updates.
 
 ---
 
-## ✨ Features
+## Features
 
-### 🧠 Unified AI Brain & Two-Stage Routing (Dex Mode)
-Dex automatically classifies and routes every incoming message in ~150–250ms:
-- **General Chat**: Conversational answers, advice, logic, coding, and static knowledge.
-- **Realtime Web Search**: Live search via Tavily with auto-synthesized queries, live source cards, and instant summaries.
-- **Vision / Camera**: Real-time camera snapshot analysis and visual Q&A powered by Groq Vision models.
-- **Task Execution**: Automates browser actions (opening websites, playing YouTube songs/videos, launching searches).
-- **Free Image Generation**: Produces 1024×1024 Flux images via Pollinations.ai with background task tracking.
-- **Content Studio**: Generates long-form essays, emails, poems, or code and opens them in an interactive viewer/editor.
-- **Mixed Mode**: Answers conversational questions while simultaneously executing background/instant tasks in parallel.
-- **Contextual Awareness**: Understands clarifications, follow-ups, and user corrections (e.g. *"No, I meant the remix"*, *"Open it with integer 4"*).
+### Unified AI Brain & Three Chat Modes
+- **Dex Mode (default)** — A fast two-stage classifier routes every message in ~150–250ms, automatically deciding between general chat, web search, vision, content writing, or task execution (including mixed mode in parallel).
+- **General Mode** — Answers using Groq AI plus your personal learning data, with no internet access. Fast and private.
+- **Realtime Mode** — Searches the web via Tavily before answering, for fresh information like news, scores, and prices, with a slide-out **Live Search Panel** for sources and citations.
 
----
+### Image Generation (Free)
+Ask Dex to *"generate an image of..."* and it creates a 1024×1024 Flux image via **Pollinations.ai** — no API key, no cost. Runs asynchronously in the background and opens in the dedicated **Viewer Panel (`viewer.html`)** with full-resolution preview, PNG download, and URL copy.
 
-### 🌐 Live Web Search (Realtime Mode)
-- Synthesizes conversational messages into clean, targeted search queries.
-- Connects to **Tavily Search API** to retrieve live web results, articles, news, sports scores, and real-time data.
-- Includes a dedicated slide-out **Live Search Panel** in the UI to explore sources, citations, and AI summaries.
+### AI Vision & Live Webcam
+Send a photo or use the draggable, resizable webcam viewport. Supports **instant snapshots** and **continuous Live Vision Mode** for object identification, OCR, spatial understanding, and Q&A using Groq Vision.
 
----
+### Long-Form Content Studio & Editor
+Ask Dex to draft essays, emails, reports, poems, or code. Opens automatically in the built-in viewer/editor with live editing, real-time word/character counts, one-click copy, and `.txt` / `.md` export.
 
-### 👁️ AI Vision & Live Webcam Panel
-- Integrated draggable and resizable floating camera viewport in the frontend.
-- **Instant Snapshots**: Click the camera icon to attach a photo to your query.
-- **Live Vision Mode**: Continuous vision toggle to stream frames with every message.
-- Performs object identification, text OCR, spatial scene understanding, and counting using Groq Vision.
+### Local Neural TTS, Voice Input & Barge-In
+- **Kokoro-ONNX TTS (Offline)** — Streams 24 kHz WAV audio sentence-by-sentence via `kokoro-onnx` + `onnxruntime`, with zero TTS API keys required.
+- **Voice Input** — Continuous Web Speech API listening that auto-sends when you stop speaking (Chrome, Edge, Safari).
+- **Voice Interruption (Barge-In)** — Start speaking anytime while Dex is talking to immediately interrupt playback and listen.
+- **Vocal Thinking Cues** — Pre-generated Kokoro starter phrases (*"One moment please"*, *"On it right now"*) mask backend latency.
 
----
+### Interactive 3D WebGL Orb
+Custom GLSL shader orb rendered in the background that smoothly morphs between Idle, Listening, Thinking, and Speaking states.
 
-### 🎨 Free Image Generation & Dedicated Viewer
-- Say *"Generate an image of a futuristic cyberpunk city"* and Dex creates it instantly via **Pollinations.ai (Flux)**.
-- **Zero API keys required** for image creation.
-- **Async Task System**: Tasks run in the background without blocking ongoing chat.
-- Opens in a dedicated **Viewer Panel (`viewer.html`)** for full-resolution preview, direct PNG download, and URL copying.
+### Personal Memory (Local RAG) & Session Persistence
+- Drop `.txt` files into `database/learning_data/` with personal notes or preferences.
+- Indexed locally with `sentence-transformers/all-MiniLM-L6-v2` and **FAISS** vector search alongside past chats (`database/chats_data/`).
+- Conversations survive server restarts with zero third-party memory storage.
+
+### Multi-Key Rotation & Automatic Fallback
+Set `GROQ_API_KEY_2`, `GROQ_API_KEY_3`, etc. in `.env` for round-robin load distribution and seamless automatic failover when a key hits its rate limit (429 / daily token cap).
 
 ---
 
-### 📝 Long-Form Content Studio & Editor
-- Ask Dex to *"Write a comprehensive report on quantum computing"* or *"Draft an application for leave"*.
-- Opens automatically in the built-in Content Viewer/Editor with:
-  - Live editable textarea
-  - Real-time word and character counter
-  - One-click copy to clipboard
-  - Export to `.txt` or `.md` (Markdown)
+## How It Works
+
+### Dex Mode Flow
+1. You send a message.
+2. **Brain classifier (~150–250ms)** detects intent — general knowledge, web search, camera/vision, content studio, or tasks (image generation, opening URLs, media playback).
+3. Contextual follow-ups and corrections (e.g. *"No, I meant the remix"*) are resolved against recent history.
+4. The message is routed to the right handler (or multiple handlers in parallel).
+5. **Groq LLM** streams the answer back token by token while TTS speaks completed sentences.
+
+### Realtime Mode Flow
+1. You send a message.
+2. **Query extraction (~300ms)** turns conversational text into a clean search query (e.g. *"what about him?"* → *"Elon Musk latest news"*).
+3. **Tavily** fetches live web results with an AI-synthesized answer.
+4. Results are injected into the prompt and displayed in the Live Search Panel.
+5. **Groq LLM** answers using those live results as its source.
+
+### Memory / Context Flow
+1. At startup, `.txt` files in `database/learning_data/` and saved chats are embedded locally using HuggingFace `sentence-transformers`.
+2. For each message, the most relevant chunks are retrieved from the **FAISS** index.
+3. Those chunks are injected into the AI's context window privately on your machine.
 
 ---
 
-### 🎙️ Voice Input, Text-to-Speech & Barge-In
-- **Voice Input**: Web Speech API integration with continuous auto-listening mode that restarts automatically after responses.
-- **Local Neural TTS (Kokoro-ONNX)**: Runs offline via `kokoro-onnx` + `onnxruntime` (`app/services/tts_service.py`) with startup warmup, streaming 24 kHz WAV audio sentence-by-sentence as tokens arrive.
-- **Voice Interruption (Barge-in)**: Start speaking anytime while Dex is talking — speech playback immediately stops and Dex listens to you.
-- **Vocal Thinking Cues**: Pre-generates and plays lightweight vocal starter phrases (*"One moment please"*, *"On it right now"*) while the AI processes requests.
+## Quick Start & Setup
+
+### Requirements
+- **Python 3.10+**
+- **Git LFS** (to download the Kokoro TTS model files)
+- A free [Groq API key](https://console.groq.com)
+- *(Optional)* A free [Tavily API key](https://tavily.com) for live web search
+
+### Installation
+
+1. **Clone with Git LFS**
+   ```bash
+   git lfs install
+   git clone https://github.com/DeepanshuMehar/DEX.git
+   cd DEX
+   git lfs pull
+   ```
+
+2. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Configure `.env`** in the project root:
+   ```env
+   GROQ_API_KEY=gsk_your_primary_groq_api_key
+   TAVILY_API_KEY=tvly-your_tavily_api_key_optional
+
+   # Optional
+   ASSISTANT_NAME=Dex
+   DEX_USER_TITLE=Sir
+   DEX_OWNER_NAME=Your Name
+   KOKORO_VOICE=af_bella
+   TTS_RATE=+0%
+   ```
+
+4. **Launch DEX**
+   - **Desktop Window (recommended):**
+     ```bash
+     python dex.py
+     ```
+     *Opens a native PyWebView window with a splash screen and auto-starts the backend server.*
+   - **Headless Web Server:**
+     ```bash
+     python run.py
+     ```
+     *Starts FastAPI / Uvicorn at [http://localhost:8000](http://localhost:8000).*
 
 ---
 
-### 🌌 Interactive 3D WebGL Orb
-- Custom 3D WebGL / GLSL shader orb rendered in the background.
-- Dynamically responds and morphs states (Idle, Listening, Thinking, Speaking) with smooth visual pulses.
-
----
-
-### 📚 Long-Term Memory & Local RAG Vector Store
-- Automatically indexes files in `database/learning_data/*.txt` and past conversations from `database/chats_data/*.json`.
-- Runs completely locally using `sentence-transformers/all-MiniLM-L6-v2` embeddings and **FAISS** vector search.
-- Dex remembers personal facts, preferences, and previous discussions without third-party data transmission.
-
----
-
-### 🔄 Multi-Key Rotation & Automatic Fallback
-- Support for multiple Groq API keys (`GROQ_API_KEY`, `GROQ_API_KEY_2`, `GROQ_API_KEY_3`, ...).
-- Implements round-robin load distribution and automatic zero-downtime key rotation on rate limits (429 / daily token limits).
-
----
-
-## 📂 Project Structure
+## Project Structure
 
 ```
 DEX/
-├── dex.py                     # Desktop GUI launcher (PyWebView with splash screen)
-├── run.py                     # Web server launcher (FastAPI / Uvicorn)
-├── config.py                  # Environment config, system prompts, directory setup
-├── requirements.txt           # Python package dependencies
-├── DEX.spec                   # PyInstaller build specification for executable
-├── .gitattributes             # LF normalization & Git LFS tracking rules (*.onnx, *.bin)
-├── .env                       # API keys and environment variables
+├── dex.py                       # Desktop GUI launcher (PyWebView + splash screen)
+├── run.py                       # Web server launcher (FastAPI / Uvicorn)
+├── config.py                    # Environment config, TTS/model settings, prompts
+├── requirements.txt             # Python package dependencies
+├── .gitattributes               # LF normalization & Git LFS rules (*.onnx, *.bin)
+├── .env                         # API keys and environment variables
+├── LICENSE                      # MIT License
 │
-├── models/                    # Local model assets (tracked via Git LFS)
+├── models/                      # Local model assets (tracked via Git LFS)
 │   └── kokoro/
-│       ├── kokoro.onnx        # Kokoro-ONNX TTS model weights (~311 MB)
-│       └── voices.bin         # Kokoro voice embeddings (~27 MB)
+│       ├── kokoro.onnx          # Kokoro-ONNX TTS model weights (~311 MB)
+│       └── voices.bin           # Kokoro voice embeddings (~27 MB)
 │
-├── frontend/                  # Modern glassmorphism web client (HTML, CSS, JS)
-│   ├── index.html             # Main chat interface and control panels
-│   ├── viewer.html            # Dedicated viewer/editor for generated images & content
-│   ├── style.css              # Dark theme styling, glassmorphism, responsive layout
-│   ├── script.js              # SSE streaming handler, audio queue, camera, speech
-│   ├── orb.js                 # Interactive 3D WebGL / GLSL shader orb
-│   └── audio/                 # Pre-generated vocal thinking cues (.mp3)
+├── frontend/                    # Web UI (HTML, CSS, JS — no build tools)
+│   ├── index.html               # Main chat interface and control panels
+│   ├── viewer.html              # Viewer/editor for generated images & content
+│   ├── style.css                # Dark glassmorphic styling & responsive layout
+│   ├── script.js                # SSE streaming, audio queue, camera, voice input
+│   ├── orb.js                   # Interactive 3D WebGL / GLSL shader orb
+│   └── audio/                   # Pre-generated vocal thinking cues (.mp3)
 │
-├── app/                       # FastAPI Backend Engine
-│   ├── main.py                # API routing, SSE endpoints, static file mounting
-│   ├── models.py              # Pydantic schemas (ChatRequest, ChatResponse, TTSRequest)
-│   ├── generate_thinking_audio.py # Helper to pre-generate vocal starter audio (Kokoro)
-│   │
+├── app/                         # FastAPI Backend
+│   ├── main.py                  # API routing, SSE endpoints, TTS, static mounting
+│   ├── models.py                # Pydantic request/response schemas
+│   ├── generate_thinking_audio.py # Helper to pre-generate Kokoro starter clips
 │   ├── services/
-│   │   ├── brain_service.py   # Two-stage intent classification & task parsing
-│   │   ├── chat_service.py    # Conversation state, history formatting, session manager
-│   │   ├── groq_service.py    # Groq LLM client, prompt assembly, key rotation, streaming
+│   │   ├── brain_service.py     # Two-stage intent classifier & task parser
+│   │   ├── chat_service.py      # Sessions, history, message flow
+│   │   ├── groq_service.py      # Groq LLM client, key rotation, streaming
 │   │   ├── local_llm_service.py # Placeholder for upcoming local LLM support
-│   │   ├── realtime_service.py # Tavily query synthesis & web search injection
-│   │   ├── task_executor.py   # Actions (open URLs, play YouTube, Pollinations, searches)
-│   │   ├── task_manager.py    # Async background task queue & polling storage
-│   │   ├── tts_service.py     # Local Kokoro-ONNX TTS synthesis & startup warmup
-│   │   ├── vision_service.py  # Groq Vision image analysis & visual QA
-│   │   ├── vector_store.py    # FAISS vector store indexing and context retrieval (RAG)
-│   │   └── decision_types.py  # Intent constants and routing mappings
-│   │
+│   │   ├── realtime_service.py  # Tavily query synthesis & web search injection
+│   │   ├── task_executor.py     # Image gen, YouTube, URLs, searches
+│   │   ├── task_manager.py      # Async background task queue & polling
+│   │   ├── tts_service.py       # Local Kokoro-ONNX TTS engine & startup warmup
+│   │   ├── vector_store.py      # FAISS index + local embeddings (RAG)
+│   │   ├── vision_service.py    # Groq Vision camera/image analysis
+│   │   └── decision_types.py    # Intent constants and routing mappings
 │   └── utils/
-│       ├── key_rotation.py    # Round-robin key rotation helper
-│       ├── retry.py           # Resilient API retry decorator with exponential backoff
-│       └── time_info.py       # Time and date injection for system prompts
+│       ├── key_rotation.py      # Round-robin API key rotation helper
+│       ├── retry.py             # Resilient retry decorator with backoff
+│       └── time_info.py         # Current time/date injection for system prompt
 │
-└── database/                  # Auto-created persistent storage
-    ├── learning_data/         # Personal .txt knowledge files
-    ├── chats_data/            # Saved conversation histories (JSON)
-    ├── vector_store/          # FAISS index files
-    └── camera_captures/       # Saved vision snapshot captures
+└── database/                    # Auto-created persistent storage
+    ├── learning_data/           # Personal .txt knowledge files
+    ├── chats_data/              # Saved conversations (JSON)
+    ├── vector_store/            # FAISS index files
+    └── camera_captures/         # Saved vision snapshots
 ```
 
 ---
 
-## ⚙️ Configuration (`.env`)
-
-Create a `.env` file in the project root:
-
-```env
-# ==========================================
-# API Keys (Required & Optional)
-# ==========================================
-GROQ_API_KEY=gsk_your_primary_groq_api_key
-GROQ_API_KEY_2=gsk_your_second_groq_key_optional
-GROQ_API_KEY_3=gsk_your_third_groq_key_optional
-TAVILY_API_KEY=tvly-your_tavily_api_key_optional
-
-# ==========================================
-# Model Configurations (Optional)
-# ==========================================
-GROQ_MODEL=openai/gpt-oss-120b
-GROQ_BRAIN_MODEL=openai/gpt-oss-20b
-INTENT_CLASSIFY_MODEL=openai/gpt-oss-20b
-GROQ_VISION_MODEL=qwen/qwen3.6-27b
-
-# ==========================================
-# Assistant Personality & User Identity
-# ==========================================
-ASSISTANT_NAME=Dex
-DEX_USER_TITLE=Sir
-DEX_OWNER_NAME=Your Name
-
-# ==========================================
-# Text-to-Speech (Kokoro-ONNX)
-# ==========================================
-KOKORO_VOICE=af_bella
-TTS_RATE=+0%
-
-# ==========================================
-# Execution Settings
-# ==========================================
-TASK_EXECUTION_TIMEOUT=30
-VISION_MAX_IMAGE_BYTES=5000000
-```
-
-### Configuration Options Reference
+## Configuration
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `GROQ_API_KEY` | **Yes** | — | Primary Groq API key ([Get one free](https://console.groq.com)) |
-| `GROQ_API_KEY_2`, `_3`, ... | No | — | Additional Groq keys for automatic failover and load rotation |
-| `TAVILY_API_KEY` | No | — | Tavily API key for live web search ([Get one free](https://tavily.com)) |
+| `GROQ_API_KEY` | **Yes** | — | Primary Groq API key ([get one free](https://console.groq.com)) |
+| `GROQ_API_KEY_2`, `_3`, ... | No | — | Extra Groq keys for automatic fallback and rotation |
+| `TAVILY_API_KEY` | No | — | Tavily API key for live web search ([get one free](https://tavily.com)) |
 | `GROQ_MODEL` | No | `openai/gpt-oss-120b` | Main conversational LLM |
-| `GROQ_BRAIN_MODEL` | No | `openai/gpt-oss-20b` | LLM used for fast intent classification and routing |
-| `GROQ_VISION_MODEL` | No | `qwen/qwen3.6-27b` | Vision model used for camera analysis and image Q&A |
+| `GROQ_BRAIN_MODEL` | No | `openai/gpt-oss-20b` | Fast intent classification and routing model |
+| `INTENT_CLASSIFY_MODEL` | No | `openai/gpt-oss-20b` | Intent classification override |
+| `GROQ_VISION_MODEL` | No | `qwen/qwen3.6-27b` | Vision model for camera analysis and image Q&A |
 | `ASSISTANT_NAME` | No | `Dex` | Name of the AI assistant |
-| `DEX_USER_TITLE` | No | — | How the assistant addresses you (e.g., `Sir`, `Boss`, `Doctor`) |
+| `DEX_USER_TITLE` | No | — | How the AI addresses you (e.g. `Sir`, `Boss`) |
 | `DEX_OWNER_NAME` | No | — | Your name so Dex recognizes its owner |
-| `KOKORO_VOICE` | No | `af_bella` | Kokoro-ONNX voice identifier (falls back to `TTS_VOICE` if unset) |
-| `TTS_RATE` | No | `+0%` (`1.0x`) | Speech speed modifier — percentage (e.g. `+15%`, `-10%`) or multiplier (e.g. `1.1`) |
-| `TASK_EXECUTION_TIMEOUT`| No | `30` | Max seconds before timing out external background tasks |
+| `KOKORO_VOICE` | No | `af_bella` | Kokoro-ONNX voice ID (falls back to `TTS_VOICE` if unset) |
+| `TTS_RATE` | No | `+0%` (`1.0x`) | Speech speed modifier (e.g. `+15%`, `-10%`, or `1.1`) |
+| `TASK_EXECUTION_TIMEOUT` | No | `30` | Max seconds before timing out background tasks |
+| `VISION_MAX_IMAGE_BYTES` | No | `5000000` | Max image upload size in bytes for vision requests |
 
 ---
 
-## 🚀 Running DEX
+## Example Commands
 
-### 1. Standalone Desktop Window (Recommended)
-```bash
-python dex.py
-```
-*Launches an elegant desktop GUI window with an animated splash progress screen, automatically initializes the backend server, and provides a native app experience.*
-
-### 2. Headless Web Server
-```bash
-python run.py
-```
-*Starts the FastAPI uvicorn server at `http://localhost:8000`. Navigate to `http://localhost:8000` or `http://localhost:8000/app/` in any modern web browser (Chrome, Edge, Safari).*
-
----
-
-## 💬 Example Commands & Interactions
-
-| Category | Example Voice / Text Prompts |
+| Category | Example Prompts |
 |---|---|
 | **Websites & Apps** | *"Open YouTube and Netflix"*, *"Go to github.com"* |
 | **Media Playback** | *"Play Shape of You on YouTube"*, *"Put on some relaxing lofi beats"* |
-| **Image Generation** | *"Generate an image of a neon samurai in Tokyo"*, *"Draw a cute golden retriever puppy"* |
-| **Content Writing** | *"Write an essay about the future of AI"*, *"Draft a professional sick leave email"* |
-| **Realtime Web Search**| *"What are the latest tech headlines today?"*, *"Who won the cricket match yesterday?"* |
-| **Vision & Camera** | *"What is this in my hand?"*, *"Read the text on this document"*, *"How many fingers am I holding up?"* |
+| **Image Generation** | *"Generate an image of a neon samurai in Tokyo"* |
+| **Content Writing** | *"Write an essay on quantum computing"*, *"Draft a sick leave email"* |
+| **Realtime Web Search** | *"What are the latest tech headlines today?"*, *"Who won yesterday's match?"* |
+| **Vision & Camera** | *"What is this in my hand?"*, *"Read the text on this document"* |
 | **Webcam Controls** | *"Open webcam"*, *"Turn on the camera"*, *"Close camera"* |
-| **Memory & Stored Info**| *"Do you remember my website link?"*, *"What are my project notes?"* |
-| **Contextual Corrections**| *"No, I meant the second one"*, *"Play the acoustic version instead"* |
+| **Memory** | *"Do you remember my project notes?"*, *"What is my website link?"* |
+| **Corrections** | *"No, I meant the second one"*, *"Play the acoustic version instead"* |
 
 ---
 
-## 📡 REST API Reference
+## API Endpoints
 
 | Endpoint | Method | Description |
 |---|---|---|
-| `/chat/dex/stream` | `POST` | **Unified Dex Endpoint**: Two-stage routing (Brain + LLM / Tavily / Vision / Tasks) with SSE stream |
-| `/chat/stream` | `POST` | General mode streaming chat (LLM + FAISS Memory) via Server-Sent Events |
-| `/chat/realtime/stream` | `POST` | Realtime mode streaming chat (Tavily search + LLM) via SSE |
-| `/chat` | `POST` | General mode non-streaming chat |
-| `/chat/realtime` | `POST` | Realtime mode non-streaming chat |
-| `/chat/history/{session_id}` | `GET` | Retrieve chronological chat history for a session |
-| `/tasks/{task_id}` | `GET` | Get background task status and rendered content |
-| `/tasks/{task_id}/image` | `GET` | Fetch raw image binary for a completed image task |
-| `/tts` | `POST` | Generate and return WAV audio (`audio/wav`) from text using Kokoro-ONNX |
-| `/health` | `GET` | Service readiness check (Vector Store, Groq, Realtime, Vision, Tasks) |
+| `/chat/dex/stream` | `POST` | **Dex Mode** — unified two-stage routing with SSE stream |
+| `/chat/stream` | `POST` | **General Mode** — LLM + FAISS memory with SSE stream |
+| `/chat/realtime/stream` | `POST` | **Realtime Mode** — Tavily web search + LLM with SSE stream |
+| `/chat` | `POST` | General mode — non-streaming |
+| `/chat/realtime` | `POST` | Realtime mode — non-streaming |
+| `/chat/history/{session_id}` | `GET` | Retrieve full chronological chat history for a session |
+| `/tasks/{task_id}` | `GET` | Background task status and rendered content |
+| `/tasks/{task_id}/image` | `GET` | Fetch generated image binary for a completed image task |
+| `/tts` | `POST` | Generate WAV audio (`audio/wav`) using Kokoro-ONNX |
+| `/health` | `GET` | Service readiness check |
 | `/api` | `GET` | API directory and endpoint index |
 
----
-
-## 🔧 Troubleshooting
-
-- **Server fails to start (`GROQ_API_KEY missing`)**:
-  Make sure you have created `.env` with a valid `GROQ_API_KEY`.
-- **Port 8000 already in use**:
-  Ensure no other process is running on port 8000, or stop the conflicting process.
-- **Voice input not working**:
-  Ensure your browser has microphone permissions enabled. Web Speech API works natively in Chrome, Edge, and Safari.
-- **Text-to-Speech audio not playing**:
-  Ensure the speaker icon in the input bar is toggled ON. In mobile browsers (iOS Safari / Chrome), interact with the page or tap the speaker icon once to allow audio playback.
-- **Kokoro TTS model missing / fails to initialize**:
-  Ensure Git LFS pulled the real model weights instead of pointer files: run `git lfs install && git lfs pull` and confirm `models/kokoro/kokoro.onnx` (~311 MB) and `models/kokoro/voices.bin` (~27 MB) exist locally.
-- **Vector store errors / out-of-sync context**:
-  Delete the `database/vector_store/` directory and restart the application. The FAISS index will rebuild automatically.
-- **Groq Rate Limit (429)**:
-  Add backup API keys to `.env` (`GROQ_API_KEY_2`, `GROQ_API_KEY_3`, etc.). Dex will automatically rotate keys seamlessly.
+**Request format** (chat endpoints):
+```json
+{
+  "message": "What is the weather like?",
+  "session_id": "optional-existing-session-id",
+  "tts": true
+}
+```
 
 ---
 
-## 🛠️ Technology Stack
+## Troubleshooting
 
-- **Backend**: FastAPI, Uvicorn, Python 3.10+
-- **Desktop Window**: PyWebView
-- **Inference & LLMs**: Groq Cloud API, LangChain
-- **Search Engine**: Tavily Search API
-- **Image Generation**: Pollinations.ai (Flux)
-- **Local RAG & Embeddings**: FAISS, HuggingFace `sentence-transformers`
-- **Text-to-Speech**: Kokoro-ONNX (`kokoro`, `onnxruntime`, `soundfile`)
-- **Model Asset Storage**: Git LFS
-- **Speech-to-Text**: Web Speech API
-- **Frontend UI & Graphics**: Vanilla HTML5/CSS3/JavaScript, WebGL / GLSL Shaders
+- **Server won't start** — Ensure `GROQ_API_KEY` is set in `.env`, re-run `pip install -r requirements.txt`, and verify port `8000` is free.
+- **Kokoro TTS model missing / fails to load** — Run `git lfs install && git lfs pull` and confirm `models/kokoro/kokoro.onnx` (~311 MB) and `models/kokoro/voices.bin` (~27 MB) are real binaries, not small text pointer files.
+- **TTS audio not playing** — Toggle the speaker icon ON before sending a message. On mobile browsers (iOS Safari / Chrome), tap the speaker icon once to unlock audio playback.
+- **Voice input not working** — Grant microphone permissions in your browser (Web Speech API works natively in Chrome, Edge, and Safari).
+- **Realtime mode returns poor answers** — Check `TAVILY_API_KEY` in `.env` and look for `[TAVILY]` lines in the server logs.
+- **Image generation not working** — Confirm internet access and that the server is reachable at `http://localhost:8000`.
+- **Vector store errors** — Delete `database/vector_store/` and restart; the FAISS index rebuilds automatically.
+- **Slow responses / 429 rate limits** — Add backup keys (`GROQ_API_KEY_2`, `GROQ_API_KEY_3`, ...) in `.env` for automatic key rotation.
 
 ---
 
-## 📄 License
+## Technologies
+
+| Technology | Purpose |
+|---|---|
+| FastAPI / Uvicorn | Backend web framework & SSE streaming |
+| PyWebView | Standalone desktop app window |
+| Groq Cloud API + LangChain | Main LLM, fast intent classifier, and vision inference |
+| Tavily | Live web search for Realtime mode |
+| Pollinations.ai (Flux) | Free 1024×1024 image generation |
+| Kokoro-ONNX (`kokoro`, `onnxruntime`, `soundfile`) | Offline neural text-to-speech |
+| FAISS + HuggingFace `sentence-transformers` | Local RAG vector search & embeddings |
+| Web Speech API | Browser speech-to-text & barge-in |
+| Vanilla HTML / CSS / JS + WebGL / GLSL | Glassmorphic UI & interactive 3D orb |
+| Git LFS | Large model asset storage (`kokoro.onnx`, `voices.bin`) |
+
+---
+
+## License
 
 This project is open-source and licensed under the [MIT License](LICENSE).
+
+<p align="center">
+  <code>python dex.py</code> or <code>python run.py</code> → <a href="http://localhost:8000">http://localhost:8000</a>
+</p>
