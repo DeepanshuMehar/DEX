@@ -1,5 +1,6 @@
 # D.E.X — Digital Entity eXperience
 
+[![Version](https://img.shields.io/badge/version-2.0.0-purple.svg)](https://github.com/DeepanshuMehar/DEX/releases/tag/v2.0.0)
 [![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
 [![Groq](https://img.shields.io/badge/Groq-Cloud%20Inference-f55036.svg)](https://groq.com/)
@@ -14,20 +15,39 @@ Talk to DEX, ask questions, search the live web, generate high-resolution images
 ## ⚡ Quick Start
 
 ```bash
-# 1. Install dependencies
+# 1. Clone with Git LFS (required for Kokoro TTS model files)
+git lfs install
+git clone https://github.com/DeepanshuMehar/DEX.git
+cd DEX
+git lfs pull
+
+# 2. Install dependencies
 pip install -r requirements.txt
 
-# 2. Configure your API keys in .env
+# 3. Configure your API keys in .env
 GROQ_API_KEY=your_groq_api_key_here
 TAVILY_API_KEY=your_tavily_api_key_here
 
-# 3. Launch DEX!
+# 4. Launch DEX!
 # Option A: Standalone Desktop Window (with splash screen)
 python dex.py
 
 # Option B: Web Server (Browser access at http://localhost:8000)
 python run.py
 ```
+
+---
+
+## 🆕 What's New in v2.0.0
+
+See all releases on the [Releases page](https://github.com/DeepanshuMehar/DEX/releases).
+
+- **Local Kokoro-ONNX TTS**: Replaced cloud Edge TTS with offline `kokoro-onnx` synthesis (`app/services/tts_service.py`) with startup warmup and 24 kHz WAV streaming.
+- **Model Assets via Git LFS**: `models/kokoro/kokoro.onnx` and `models/kokoro/voices.bin` are tracked and distributed through Git LFS.
+- **Kokoro Configuration**: Added `KOKORO_VOICE`, parsed float `TTS_SPEED` (from `TTS_RATE`), `TTS_SAMPLE_RATE` (`24000`), and `TTS_MODEL_PATH` in `config.py`.
+- **Regenerated Starter Audio**: Updated `app/generate_thinking_audio.py` and `frontend/audio/starter_1.mp3` – `starter_10.mp3` using Kokoro.
+- **Local LLM Prep**: Added `app/services/local_llm_service.py` placeholder for upcoming local LLM support.
+- **Dependencies & Polish**: Updated `requirements.txt` (`kokoro`, `onnxruntime`, `soundfile`), adjusted `dex.py` splash loading time (30s → 35s), and minor UI casing updates.
 
 ---
 
@@ -81,7 +101,7 @@ Dex automatically classifies and routes every incoming message in ~150–250ms:
 
 ### 🎙️ Voice Input, Text-to-Speech & Barge-In
 - **Voice Input**: Web Speech API integration with continuous auto-listening mode that restarts automatically after responses.
-- **Ultra-Fast Streaming TTS**: Uses Microsoft Edge-TTS (`edge-tts`) to stream natural speech audio sentence-by-sentence as tokens arrive.
+- **Local Neural TTS (Kokoro-ONNX)**: Runs offline via `kokoro-onnx` + `onnxruntime` (`app/services/tts_service.py`) with startup warmup, streaming 24 kHz WAV audio sentence-by-sentence as tokens arrive.
 - **Voice Interruption (Barge-in)**: Start speaking anytime while Dex is talking — speech playback immediately stops and Dex listens to you.
 - **Vocal Thinking Cues**: Pre-generates and plays lightweight vocal starter phrases (*"One moment please"*, *"On it right now"*) while the AI processes requests.
 
@@ -115,7 +135,13 @@ DEX/
 ├── config.py                  # Environment config, system prompts, directory setup
 ├── requirements.txt           # Python package dependencies
 ├── DEX.spec                   # PyInstaller build specification for executable
+├── .gitattributes             # LF normalization & Git LFS tracking rules (*.onnx, *.bin)
 ├── .env                       # API keys and environment variables
+│
+├── models/                    # Local model assets (tracked via Git LFS)
+│   └── kokoro/
+│       ├── kokoro.onnx        # Kokoro-ONNX TTS model weights (~311 MB)
+│       └── voices.bin         # Kokoro voice embeddings (~27 MB)
 │
 ├── frontend/                  # Modern glassmorphism web client (HTML, CSS, JS)
 │   ├── index.html             # Main chat interface and control panels
@@ -128,15 +154,17 @@ DEX/
 ├── app/                       # FastAPI Backend Engine
 │   ├── main.py                # API routing, SSE endpoints, static file mounting
 │   ├── models.py              # Pydantic schemas (ChatRequest, ChatResponse, TTSRequest)
-│   ├── generate_thinking_audio.py # Helper to pre-generate vocal starter audio
+│   ├── generate_thinking_audio.py # Helper to pre-generate vocal starter audio (Kokoro)
 │   │
 │   ├── services/
 │   │   ├── brain_service.py   # Two-stage intent classification & task parsing
 │   │   ├── chat_service.py    # Conversation state, history formatting, session manager
 │   │   ├── groq_service.py    # Groq LLM client, prompt assembly, key rotation, streaming
+│   │   ├── local_llm_service.py # Placeholder for upcoming local LLM support
 │   │   ├── realtime_service.py # Tavily query synthesis & web search injection
 │   │   ├── task_executor.py   # Actions (open URLs, play YouTube, Pollinations, searches)
 │   │   ├── task_manager.py    # Async background task queue & polling storage
+│   │   ├── tts_service.py     # Local Kokoro-ONNX TTS synthesis & startup warmup
 │   │   ├── vision_service.py  # Groq Vision image analysis & visual QA
 │   │   ├── vector_store.py    # FAISS vector store indexing and context retrieval (RAG)
 │   │   └── decision_types.py  # Intent constants and routing mappings
@@ -184,10 +212,10 @@ DEX_USER_TITLE=Sir
 DEX_OWNER_NAME=Your Name
 
 # ==========================================
-# Text-to-Speech (Edge TTS)
+# Text-to-Speech (Kokoro-ONNX)
 # ==========================================
-TTS_VOICE=en-GB-RyanNeural
-TTS_RATE=+20%
+KOKORO_VOICE=af_bella
+TTS_RATE=+0%
 
 # ==========================================
 # Execution Settings
@@ -209,8 +237,8 @@ VISION_MAX_IMAGE_BYTES=5000000
 | `ASSISTANT_NAME` | No | `Dex` | Name of the AI assistant |
 | `DEX_USER_TITLE` | No | — | How the assistant addresses you (e.g., `Sir`, `Boss`, `Doctor`) |
 | `DEX_OWNER_NAME` | No | — | Your name so Dex recognizes its owner |
-| `TTS_VOICE` | No | `en-GB-RyanNeural` | Microsoft Edge-TTS voice identifier (Run `edge-tts --list-voices` to see all) |
-| `TTS_RATE` | No | `+20%` | Speech rate modifier (e.g. `+0%`, `+15%`, `+25%`, `-10%`) |
+| `KOKORO_VOICE` | No | `af_bella` | Kokoro-ONNX voice identifier (falls back to `TTS_VOICE` if unset) |
+| `TTS_RATE` | No | `+0%` (`1.0x`) | Speech speed modifier — percentage (e.g. `+15%`, `-10%`) or multiplier (e.g. `1.1`) |
 | `TASK_EXECUTION_TIMEOUT`| No | `30` | Max seconds before timing out external background tasks |
 
 ---
@@ -259,7 +287,7 @@ python run.py
 | `/chat/history/{session_id}` | `GET` | Retrieve chronological chat history for a session |
 | `/tasks/{task_id}` | `GET` | Get background task status and rendered content |
 | `/tasks/{task_id}/image` | `GET` | Fetch raw image binary for a completed image task |
-| `/tts` | `POST` | Generate and stream MP3 audio from text using Edge-TTS |
+| `/tts` | `POST` | Generate and return WAV audio (`audio/wav`) from text using Kokoro-ONNX |
 | `/health` | `GET` | Service readiness check (Vector Store, Groq, Realtime, Vision, Tasks) |
 | `/api` | `GET` | API directory and endpoint index |
 
@@ -275,6 +303,8 @@ python run.py
   Ensure your browser has microphone permissions enabled. Web Speech API works natively in Chrome, Edge, and Safari.
 - **Text-to-Speech audio not playing**:
   Ensure the speaker icon in the input bar is toggled ON. In mobile browsers (iOS Safari / Chrome), interact with the page or tap the speaker icon once to allow audio playback.
+- **Kokoro TTS model missing / fails to initialize**:
+  Ensure Git LFS pulled the real model weights instead of pointer files: run `git lfs install && git lfs pull` and confirm `models/kokoro/kokoro.onnx` (~311 MB) and `models/kokoro/voices.bin` (~27 MB) exist locally.
 - **Vector store errors / out-of-sync context**:
   Delete the `database/vector_store/` directory and restart the application. The FAISS index will rebuild automatically.
 - **Groq Rate Limit (429)**:
@@ -290,7 +320,8 @@ python run.py
 - **Search Engine**: Tavily Search API
 - **Image Generation**: Pollinations.ai (Flux)
 - **Local RAG & Embeddings**: FAISS, HuggingFace `sentence-transformers`
-- **Text-to-Speech**: Microsoft Edge-TTS (`edge-tts`)
+- **Text-to-Speech**: Kokoro-ONNX (`kokoro`, `onnxruntime`, `soundfile`)
+- **Model Asset Storage**: Git LFS
 - **Speech-to-Text**: Web Speech API
 - **Frontend UI & Graphics**: Vanilla HTML5/CSS3/JavaScript, WebGL / GLSL Shaders
 
