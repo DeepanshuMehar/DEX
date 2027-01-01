@@ -1,0 +1,13 @@
+{
+  "session_id": "0f697d6c-5088-4bb5-a8ec-c1c0e8fa7bb4",
+  "messages": [
+    {
+      "role": "user",
+      "content": "What can you do?"
+    },
+    {
+      "role": "assistant",
+      "content": "I can answer questions, open websites and apps, play music and videos, generate images, write content, and analyze camera images, Sir. I can also assist with tasks such as generating text, playing games, and providing information on various topics."
+    }
+  ]
+}

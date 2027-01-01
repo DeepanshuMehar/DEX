@@ -1,0 +1,69 @@
+{
+  "session_id": "537f68be-275f-4d88-a61e-b86fb1451206",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello Deepanshu, how can I help you today?"
+    },
+    {
+      "role": "user",
+      "content": "never call me by my name"
+    },
+    {
+      "role": "assistant",
+      "content": "I'll address you as Sir from now on. How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "what would you call me now"
+    },
+    {
+      "role": "assistant",
+      "content": "I'll call you Sir."
+    },
+    {
+      "role": "user",
+      "content": "that's good"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm glad I can address you as you prefer, Sir."
+    },
+    {
+      "role": "user",
+      "content": "ok"
+    },
+    {
+      "role": "assistant",
+      "content": "Is there something I can help you with, Sir?"
+    },
+    {
+      "role": "user",
+      "content": "current price of rtx 5090 in Indian rupees"
+    },
+    {
+      "role": "assistant",
+      "content": "The current price of the MSI RTX 5090 Lightning Z in India is approximately ₹819,999, Sir."
+    },
+    {
+      "role": "user",
+      "content": "good to know"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm glad I could provide you with the information, Sir."
+    },
+    {
+      "role": "user",
+      "content": "Hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello Sir, how can I help you today?"
+    }
+  ]
+}

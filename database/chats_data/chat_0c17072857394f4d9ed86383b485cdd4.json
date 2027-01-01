@@ -1,0 +1,21 @@
+{
+  "session_id": "0c170728-5739-4f4d-9ed8-6383b485cdd4",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello Deepanshu, how can I help you today?"
+    },
+    {
+      "role": "user",
+      "content": "testing you speech quality  , generate a random quote with emotion"
+    },
+    {
+      "role": "assistant",
+      "content": "Deepanshu, a random quote with emotion is: \"The biggest adventure you can take is to live the life of your dreams,\" a quote that evokes a sense of excitement and motivation, encouraging you to pursue your passions."
+    }
+  ]
+}

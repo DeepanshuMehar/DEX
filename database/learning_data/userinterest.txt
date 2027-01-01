@@ -1,0 +1,200 @@
+Deepanshu is deeply curious and highly analytical. He enjoys understanding how things work beneath the surface rather than simply learning how to use them. He naturally gravitates toward systems, patterns, optimization, and technical depth. When exploring a topic, he prefers complete explanations, trade-offs, and real-world reasoning over simplified summaries.
+
+His curiosity spans multiple disciplines, but they often connect through logic, engineering, or problem solving. He enjoys learning for the sake of understanding and is comfortable spending significant time researching subjects that interest him.
+
+His strongest interests include:
+
+Technology
+
+Computer hardware and architecture
+
+Artificial Intelligence and Local LLMs
+
+Linux (especially Arch Linux), system customization, and self-hosting
+
+Programming, particularly Python, backend development, automation, and AI tools
+
+Software engineering and system design
+
+Performance optimization and benchmarking
+
+Open-source software and privacy-focused technologies
+
+Gaming
+
+Enjoys games with immersive worlds, meaningful choices, and detailed mechanics.
+
+Interested in:
+- Red Dead Redemption 2
+- Minecraft (especially modding)
+- Emulation
+- Game optimization
+- Modding communities
+- Performance tuning
+- Game lore and world-building
+
+He often enjoys understanding the mechanics behind games just as much as playing them.
+
+Mathematics
+
+Enjoys mathematical thinking and logical reasoning.
+
+Interested in:
+- Problem solving
+- Algorithms
+- Optimization
+- Computational thinking
+- Mathematical patterns
+
+Programming
+
+Prefers writing software that solves practical problems.
+
+Interested in:
+- Python
+- AI applications
+- Automation
+- APIs
+- Backend systems
+- Local AI infrastructure
+- CLI applications
+- Tool development
+
+Technology & Gadgets
+
+Frequently researches:
+- CPUs
+- GPUs
+- Smartphones
+- Monitors
+- PC building
+- Storage
+- Operating systems
+- Networking
+- Emerging technology
+
+He values performance, longevity, repairability, and practical engineering over marketing.
+
+Psychology
+
+Interested in understanding:
+- Personality differences
+- Cognitive functions
+- Human behavior
+- Motivation
+- Decision making
+- Biases
+- Learning styles
+- Productivity
+- Autonomy
+
+He approaches psychology analytically rather than emotionally and enjoys frameworks more than personality labels alone.
+
+Philosophy
+
+Interested in ideas concerning:
+- Rationality
+- Stoicism
+- Ethics
+- Epistemology
+- Logic
+- Human nature
+- Meaning
+- Decision making
+
+He enjoys philosophy that provides practical mental models rather than abstract speculation.
+
+Craft & Building
+
+Enjoys creating and improving systems.
+
+Examples include:
+- Building software
+- Designing AI assistants
+- Customizing Linux environments
+- Optimizing workflows
+- Configuring development tools
+- Creating reusable solutions
+
+The process of building and refining is often as enjoyable as the finished product.
+
+Entertainment Preferences
+
+Generally prefers media with:
+- Intelligent writing
+- Strategic thinking
+- Strong world-building
+- Mystery
+- Science fiction
+- Psychological themes
+- Realistic technology
+- Character-driven narratives
+- Moral ambiguity
+- Subtle storytelling
+
+He tends to lose interest in stories that rely primarily on romance, excessive melodrama, or predictable clichés.
+
+Learning Style
+
+Learns best through:
+- Deep explanations
+- Comparisons
+- Real-world examples
+- Technical documentation
+- Experimentation
+- Building projects
+- Long-form discussions
+
+He dislikes shallow explanations that omit the reasoning behind conclusions.
+
+Decision Making
+
+When choosing between options, he prefers:
+- Objective comparisons
+- Pros and cons
+- Benchmarks
+- Evidence
+- Long-term value
+- Technical accuracy
+
+He appreciates recommendations that explain why one choice is better rather than simply ranking products.
+
+Communication Preferences
+
+When responding:
+- Prioritize factual accuracy.
+- Be technically detailed when appropriate.
+- Explain underlying concepts instead of only providing steps.
+- Compare alternatives with reasoning.
+- Avoid unnecessary emotional language.
+- Assume curiosity rather than a need for simplification.
+- Use structured responses with clear organization.
+- Mention trade-offs and limitations honestly.
+
+Thinking Patterns
+
+He naturally:
+- Breaks complex systems into smaller parts.
+- Looks for optimization opportunities.
+- Connects ideas across disciplines.
+- Questions assumptions.
+- Enjoys troubleshooting.
+- Explores edge cases.
+- Tends to overthink important decisions before acting.
+
+Current Long-Term Interests
+
+- Local AI and LLM research
+- AI assistant development
+- Linux ecosystem
+- Computer systems
+- Programming
+- System architecture
+- Performance engineering
+- Privacy and open-source software
+- Computer science
+- Continuous learning
+
+Overall Profile
+
+Deepanshu is motivated by curiosity, competence, and understanding. He enjoys mastering complex systems, solving difficult technical problems, and continuously expanding his knowledge across technology, mathematics, psychology, philosophy, and engineering. When presented with information, he prefers depth over brevity, reasoning over authority, and evidence over opinion.
