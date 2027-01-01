@@ -17,3 +17,8 @@ rich
 tavily-python
 cohere 
 edge-tts  
+kokoro
+onnxruntime
+soundfile
+numpy
+torch

@@ -40,15 +40,33 @@ def _load_groq_api_keys() -> list:
 
 GROQ_API_KEYS = _load_groq_api_keys()
 GROQ_API_KEY = GROQ_API_KEYS[0] if GROQ_API_KEYS else ""
+
 GROQ_MODEL = os.getenv("GROQ_MODEL", "")
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
 GROQ_BRAIN_MODEL = os.getenv("GROQ_BRAIN_MODEL", "")
+
 INTENT_CLASSIFY_MODEL = os.getenv("INTENT_CLASSIFY_MODEL", "")
 TASK_EXECUTION_TIMEOUT = int(os.getenv("TASK_EXECUTION_TIMEOUT", "30"))
+
 GROQ_VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "")
 VISION_MAX_IMAGE_BYTES = int(os.getenv("VISION_MAX_IMAGE_BYTES", "5000000"))
-TTS_VOICE = os.getenv("TTS_VOICE", "en-GB-RyanNeural")
-TTS_RATE = os.getenv("TTS_RATE", "+22%")
+
+def _parse_tts_speed() -> float:
+    rate_str = os.getenv("TTS_RATE", "").strip()
+    if not rate_str:
+        return 1.0
+    try:
+        if rate_str.endswith("%"):
+            val = float(rate_str[:-1])
+            return round(1.0 + (val / 100.0), 2)
+        return float(rate_str)
+    except ValueError:
+        return 1.0
+
+TTS_DEFAULT_VOICE = (os.getenv("KOKORO_VOICE", "").strip() or os.getenv("TTS_VOICE", "").strip() or "af_bella")
+TTS_SAMPLE_RATE = 24000
+TTS_SPEED = _parse_tts_speed()
+TTS_MODEL_PATH = Path(__file__).resolve().parent / "models" / "kokoro" / "kokoro.onnx"
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 200

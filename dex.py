@@ -6,7 +6,7 @@ import webview
 
 
 URL = "http://127.0.0.1:8000"
-LOADING_TIME = 30.0
+LOADING_TIME = 35.0
 
 
 LOADING_HTML = """

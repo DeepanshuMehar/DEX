@@ -63,7 +63,7 @@ CRITICAL: You MUST read the conversation history to understand context.
 
 **Corrections & Clarifications** — When the user corrects a previous response or clarifies something:
 - "No I said X not Y" / "It's X not Y" / "I meant X" / "Not that one, the other one" / "That's wrong" → classify the SAME category as the original request
-- Example: User said "open dex4everyone.com", assistant opened wrong site, user says "it's integer 4 not f-o-r" → STILL a task
+- Example: User said "open DEX4everyone.com", assistant opened wrong site, user says "it's integer 4 not f-o-r" → STILL a task
 - Example: User asked a question, got wrong answer, says "no, I meant..." → STILL general/realtime
 
 **Follow-ups** — When the user continues a topic from previous messages:
@@ -105,7 +105,6 @@ For multiple tasks, separate with commas: task_type1 query1, task_type2 query2
 -> 'open (website/app name)' — Open a website or app.
    "Open YouTube" → open youtube
    "Go to Facebook and Instagram" → open facebook, open instagram
-   "Open dex4everyone.com" → open dex4everyone.com
    "Launch Netflix" → open netflix
 
 -> 'open_webcam' — Turn on camera/webcam.
@@ -147,7 +146,6 @@ For multiple tasks, separate with commas: task_type1 query1, task_type2 query2
 
 === CONTEXTUAL CORRECTIONS ===
 When the user is correcting a previous task, use conversation history to understand the original intent:
-- "it's integer 4 not f-o-r" (after "open dexforeveryone.com") → open dex4everyone.com
 - "no, the other one" (after "play X") → play (corrected song name from context)
 - "not that song, I meant the remix" → play (original song name remix)
 

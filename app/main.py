@@ -43,7 +43,8 @@ import re
 import base64
 import asyncio
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
-import edge_tts
+#import edge_tts
+#import kokoro
 from app.models import ChatRequest, ChatResponse, TTSRequest
 
 # User-friendly message when Groq rate limit (daily token quota) is exceeded.
@@ -67,11 +68,12 @@ from app.services.chat_service import ChatService
 from app.services.brain_service import BrainService
 from app.services.task_executor import TaskExecutor
 from app.services.vision_service import VisionService
-from app.services.task_manager import TaskManager    
+from app.services.task_manager import TaskManager  
+from app.services.tts_service import tts_service
 from config import (
     VECTOR_STORE_DIR, GROQ_API_KEYS, GROQ_MODEL, TAVILY_API_KEY,
     EMBEDDING_MODEL, CHUNK_SIZE, CHUNK_OVERLAP, MAX_CHAT_HISTORY_TURNS,
-    ASSISTANT_NAME, TTS_VOICE, TTS_RATE,
+    ASSISTANT_NAME, TTS_DEFAULT_VOICE,
 )
 
 # --------------------------------------------------------------------------------
@@ -117,6 +119,7 @@ def print_title():
 ║              Digital Entity eXperience                   ║
 ║                                                          ║
 ╚══════════════════════════════════════════════════════════╝
+
     """
 
     print(title)
@@ -246,7 +249,7 @@ async def lifespan(app: FastAPI):
 # lifespan runs once at startup(build services) and once at shutdown(save session).
 app = FastAPI(
     title="D.E.X API",
-    description="Digital Entity eXperience",
+    description="Just A Rather Very Intelligent System",
     lifespan=lifespan,
     docs_url=None,
     redoc_url=None,
@@ -442,15 +445,8 @@ def _merge_short(sentences):
         i = j
     return merged
 
-def _generate_tts_sync(text: str, voice: str, rate: str) -> bytes:
-    async def _inner():
-        communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-        parts = []
-        async for chunk in communicate.stream():
-            if chunk["type"] == "audio":
-                parts.append(chunk["data"])
-        return b"".join(parts)
-    return asyncio.run(_inner())
+def _generate_tts_sync(text: str) -> bytes:
+    return tts_service.synthesize(text=text)
 
 _tts_pool = ThreadPoolExecutor(max_workers=4)
 
@@ -467,7 +463,7 @@ def _stream_generator(session_id: str, chunk_iter, is_realtime: bool, tts_enable
         if not text or not text.strip():
             return
         
-        audio_queue.append((_tts_pool.submit(_generate_tts_sync, text, TTS_VOICE, TTS_RATE), text))
+        audio_queue.append((_tts_pool.submit(_generate_tts_sync, text), text))
         last_submit_time = time.perf_counter()
         
     def _drain_ready():
@@ -859,28 +855,26 @@ async def get_chat_history(session_id: str):
         raise HTTPException(status_code=500, detail=f"Error retrieving history: {str(e)}")
 
 @app.post("/tts")
-async def text_to_speech(request: TTSRequest):
+async def text_to_speech(request: Request):
+    try:
+        data = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="JSON body required")
 
-    text = request.text.strip()
+    text = str(data.get("text", "")).strip() if isinstance(data, dict) else ""
     if not text:
         raise HTTPException(status_code=400, detail="Text is required")
 
-    async def generate():
-
-        try:
-            communicate = edge_tts.Communicate(text=text, voice=TTS_VOICE, rate=TTS_RATE)
-            async for chunk in communicate.stream():
-                if chunk["type"] == "audio":
-                    yield chunk["data"]
-
-        except Exception as e:
-            logger.error("[TTS] Error generating speech: %s", e)
-
-    return StreamingResponse(    
-        generate(),
-        media_type="audio/mpeg",
-        headers={"Cache-Control": "no-cache"},
-    )
+    try:
+        audio_bytes = tts_service.synthesize(text=text)
+        return Response(
+            content=audio_bytes,
+            media_type="audio/wav",
+            headers={"Cache-Control": "no-cache"},
+        )
+    except Exception as e:
+        logger.error("[TTS] Error generating speech: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Error generating speech: {e}")
 
 _frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
 if _frontend_dir.exists():
